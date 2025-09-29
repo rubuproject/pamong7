@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lingkungan & Kebersihan - Universitas Musamus</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #2c6e49;
+            --primary-light: #4c956c;
+            --secondary: #3a86ff;
+            --accent: #ff9e00;
+            --light: #f9f9f9;
+            --dark: #1d3557;
+            --text-color: #333;
+            --card-bg: #ffffff;
+            --header-bg: linear-gradient(135deg, #2c6e49 0%, #3a86ff 100%);
+            --nav-bg: #ffffff;
+            --footer-bg: linear-gradient(135deg, #1d3557 0%, #2c6e49 100%);
+            --card-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            --stat-card-bg: linear-gradient(135deg, #4c956c 0%, #3a86ff 100%);
+            --animation-timing: 0.3s;
+            --border-radius: 16px;
+        }
+        
+        /* Dark Mode Variables */
+        [data-theme="dark"] {
+            --primary: #3a86ff;
+            --primary-light: #4c956c;
+            --secondary: #2c6e49;
+            --accent: #ff9e00;
+            --light: #1a1a2e;
+            --dark: #f9f9f9;
+            --text-color: #e6e6e6;
+            --card-bg: #16213e;
+            --header-bg: linear-gradient(135deg, #16213e 0%, #1d3557 100%);
+            --nav-bg: #0f3460;
+            --footer-bg: linear-gradient(135deg, #0f3460 0%, #1a1a2e 100%);
+            --card-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            --stat-card-bg: linear-gradient(135deg, #1d3557 0%, #3a86ff 100%);
+        }
+        
+        body {
+            background-color: var(--light);
+            color: var(--text-color);
+            line-height: 1.6;
+            scroll-behavior: smooth;
+            background-image: 
+                radial-gradient(circle at 5% 10%, rgba(76, 149, 108, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 95% 10%, rgba(58, 134, 255, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 50% 90%, rgba(255, 158, 0, 0.05) 0%, transparent 20%);
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+        
+        /* Theme Toggle Button */
+        .theme-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .theme-toggle:hover {
+            transform: translateY(-5px) rotate(30deg);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Scroll to Top Button */
+        .scroll-to-top {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--secondary);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .scroll-to-top.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .scroll-to-top:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Loading Animation */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--header-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+        
+        .loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+        
+        .loader {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 5px solid rgba(255, 255, 255, 0.2);
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+        
+        /* Particle Background Effect */
+        .particles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .particle {
+            position: absolute;
+            background: var(--primary-light);
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: float 15s infinite linear;
+        }
+        
+        /* Header Styles */
+        header {
+            background: var(--header-bg);
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+            z-index: 1;
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .logo-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 1rem;
+            animation: fadeInDown 1s ease;
+        }
+        
+        .univ-logo {
+            width: 100px;
+            height: 100px;
+            background-color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 1rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            animation: pulse 2s infinite;
+            padding: 15px;
+            transition: transform 0.5s ease;
+        }
+        
+        .univ-logo:hover {
+            transform: rotate(10deg) scale(1.05);
+        }
+        
+        .univ-logo img {
+            max-width: 100%;
+            max-height: 100%;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            animation: fadeIn 1s ease 0.3s both;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+            animation: fadeIn 1s ease 0.6s both;
+        }
+        
+        /* Navigation */
+        .nav {
+            background-color: var(--nav-bg);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            transition: background-color 0.3s ease;
+        }
+        
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .nav-btn {
+            padding: 1rem 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--dark);
+            transition: all var(--animation-timing) ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .nav-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .nav-btn:hover::before {
+            left: 100%;
+        }
+        
+        .nav-btn:hover {
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+        
+        .nav-btn.active {
+            color: var(--primary);
+        }
+        
+        .nav-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: var(--primary);
+            animation: scaleXIn 0.3s ease;
+        }
+        
+        /* Main Content */
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to right, var(--primary), var(--secondary), var(--accent));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .card-title {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--accent);
+            display: flex;
+            align-items: center;
+        }
+        
+        .card-title i {
+            margin-right: 10px;
+            color: var(--secondary);
+        }
+        
+        /* Grid Layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        /* Initiative Items */
+        .initiative {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+            transition: transform var(--animation-timing) ease;
+            padding: 1rem;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.03);
+        }
+        
+        .initiative:hover {
+            transform: translateX(10px);
+            background: rgba(0, 0, 0, 0.05);
+        }
+        
+        .initiative i {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-right: 1rem;
+            margin-top: 0.3rem;
+        }
+        
+        .initiative-content h3 {
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+        
+        /* Gallery */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .gallery-item {
+            height: 200px;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .gallery-item:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+        
+        .gallery-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 0.8rem;
+            font-size: 0.9rem;
+            text-align: center;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .gallery-item:hover .gallery-caption {
+            transform: translateY(0);
+        }
+        
+        /* Feedback Form */
+        .feedback-form {
+            margin-top: 2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(44, 110, 73, 0.2);
+        }
+        
+        .form-group textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .submit-btn:hover::before {
+            left: 100%;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .submit-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Criticism List */
+        .criticism-list {
+            margin-top: 2rem;
+        }
+        
+        .criticism-item {
+            background-color: rgba(0, 0, 0, 0.05);
+            border-left: 4px solid var(--primary);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-radius: 0 8px 8px 0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .criticism-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .criticism-item h3 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #dc3545;
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 0.2rem 0.5rem;
+            transition: transform 0.3s ease;
+        }
+        
+        .delete-btn:hover {
+            transform: scale(1.2);
+        }
+        
+        .criticism-meta {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+        
+        /* Alert Messages */
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            display: none;
+            animation: slideIn 0.5s ease;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        /* Footer */
+        footer {
+            background: var(--footer-bg);
+            color: white;
+            text-align: center;
+            padding: 2rem 1rem;
+            margin-top: 3rem;
+        }
+        
+        /* Member Section */
+        .members-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .member-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-align: center;
+        }
+        
+        .member-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .member-img {
+            height: 200px;
+            overflow: hidden;
+        }
+        
+        .member-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .member-card:hover .member-img img {
+            transform: scale(1.1);
+        }
+        
+        .member-info {
+            padding: 1.5rem;
+        }
+        
+        .member-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+        
+        .member-role {
+            color: var(--secondary);
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+        
+        .member-desc {
+            color: var(--text-color);
+            font-size: 0.9rem;
+        }
+        
+        /* News Styles */
+        .news-item {
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid #eee;
+            transition: transform 0.3s ease;
+        }
+        
+        .news-item:hover {
+            transform: translateY(-5px);
+        }
+        
+        .news-item h3 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .news-item h3 a {
+            color: inherit;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .news-item h3 a:hover {
+            color: var(--secondary);
+            text-decoration: underline;
+        }
+        
+        .news-meta {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .news-excerpt {
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+        
+        .read-more {
+            display: inline-block;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        
+        .read-more:hover {
+            color: var(--secondary);
+            text-decoration: underline;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes scaleXIn {
+            from { transform: scaleX(0); }
+            to { transform: scaleX(1); }
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+            100% { transform: translateY(0) rotate(0deg); }
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-container {
+                flex-wrap: wrap;
+            }
+            
+            .nav-btn {
+                padding: 0.8rem 1rem;
+                font-size: 0.9rem;
+            }
+            
+            .logo-container {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .univ-logo {
+                margin-right: 0;
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Particle Background -->
+    <div class="particles-container" id="particlesContainer"></div>
+
+    <!-- Theme Toggle Button -->
+    <div class="theme-toggle" id="themeToggle">
+        <i class="fas fa-moon"></i>
+    </div>
+
+    <!-- Scroll to Top Button -->
+    <div class="scroll-to-top" id="scrollToTop">
+        <i class="fas fa-arrow-up"></i>
+    </div>
+
+    <header>
+        <div class="header-content">
+            <div class="logo-container">
+                <div class="univ-logo">
+                    <img src="logo unmus pt 2.jpg" alt="Logo Universitas Musamus">
+                </div>
+                <div>
+                    <h1>Lingkungan & Kebersihan Kampus</h1>
+                    <p>Universitas Musamus, Merauke - Papua Selatan</p>
+                </div>
+            </div>
+            <p class="subtitle">Laporan perkembangan kebersihan dan program lingkungan di kampus Universitas Musamus periode 2024</p>
+        </div>
+    </header>
+
+    <div class="nav">
+        <div class="nav-container">
+            <button class="nav-btn active" data-page="home">Beranda</button>
+            <button class="nav-btn" data-page="membership">Keanggotaan</button>
+            <button class="nav-btn" data-page="news">Berita</button>
+            <button class="nav-btn" data-page="feedback">Kritik & Saran</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Halaman Beranda -->
+        <div id="home" class="page active">
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-home"></i> Selamat Datang</h2>
+                <p>Laman ini menyajikan informasi lengkap tentang kondisi lingkungan dan kebersihan di Universitas Musamus, Merauke, Papua Selatan. Data yang disajikan mencakup periode tahun 2024.</p>
+                
+                <h3 style="margin-top: 2rem; color: var(--primary); text-align: center;">Galeri Kondisi Lingkungan Kampus</h3>
+                <div class="gallery">
+                    <div class="gallery-item">
+                        <img src="rek 2.jpg" alt="Gedung Kampus">
+                        <div class="gallery-caption">Gedung Utama Universitas Musamus</div>
+                    </div>
+                    <div class="gallery-item">
+                        <img src="taman 1.jpg" alt="Area Kampus">
+                        <div class="gallery-caption">Area Kampus yang Asri</div>
+                    </div>
+                    <div class="gallery-item">
+                        <img src="perpus 1.jpg" alt="Perpustakaan">
+                        <div class="gallery-caption">Perpustakaan Universitas</div>
+                    </div>
+                    <div class="gallery-item">
+                        <img src="lap 2.jpg" alt="Fasilitas Olahraga">
+                        <div class="gallery-caption">Fasilitas Olahraga Kampus</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-info-circle"></i> Tentang Universitas Musamus</h2>
+                    <p>Universitas Musamus Merauke merupakan perguruan tinggi negeri yang terletak di Papua Selatan. Kampus ini memiliki komitmen kuat terhadap pelestarian lingkungan dan kebersihan kampus.</p>
+                    <p>Universitas Musamus terus mengembangkan program-program hijau untuk menciptakan lingkungan kampus yang nyaman, asri, dan berkelanjutan.</p>
+                </div>
+                
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-bullseye"></i> Visi Lingkungan</h2>
+                    <p>Menjadi kampus hijau berkelanjutan yang mampu menjadi contoh dalam pengelolaan lingkungan dan kebersihan bagi institusi pendidikan lainnya di wilayah Papua dan Indonesia Timur.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Halaman Keanggotaan -->
+        <div id="membership" class="page">
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-users"></i> Keanggotaan Tim Lingkungan</h2>
+                <p>Berikut adalah tim yang berdedikasi dalam menjaga kebersihan dan kelestarian lingkungan di Universitas Musamus.</p>
+                
+                <div class="members-grid">
+                    <div class="member-card">
+                        <div class="member-img">
+                            <img src="teknik 2.jpg" alt="Kebersihan area Teknik">
+                        </div>
+                        <div class="member-info">
+                            <div class="member-name">Helmi</div>
+                            <div class="member-role">Kebersihan area Teknik</div>
+                            <div class="member-desc">Pembersih di gedung teknik Universitas Musamus memiliki peran penting dalam menjaga kenyamanan serta kebersihan lingkungan belajar-mengajar.</div>
+                        </div>
+                    </div>
+                    
+                    <div class="member-card">
+                        <div class="member-img">
+                            <img src="kebersihan taman pt 2.jpg" alt="Kebersihan area Taman">
+                        </div>
+                        <div class="member-info">
+                            <div class="member-name">Januarius</div>
+                            <div class="member-role">Kebersihan area Taman</div>
+                            <div class="member-desc">Pembersih taman di Universitas Musamus Merauke memiliki peran penting dalam menjaga keindahan ,keasrian dan kebersihan taman Musamus yang sering dikunjungi oleh mahasiswa.</div>
+                        </div>
+                    </div>
+                    
+                    <div class="member-card">
+                        <div class="member-img">
+                            <img src="penyapu pt 2.jpg" alt="Penyapu jalan">
+                        </div>
+                        <div class="member-info">
+                            <div class="member-name">Denis Benediktus</div>
+                            <div class="member-role">Penyapu jalan</div>
+                            <div class="member-desc">Penyapu jalanan merupakan sosok penting yang berperan menjaga kebersihan kampus dan kenyamanan lingkungan kampus sebelum aktivitas perkuliahan dimulai.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Halaman Berita -->
+        <div id="news" class="page">
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-newspaper"></i> Berita Terbaru</h2>
+                
+                <div class="news-item">
+                    <h3><a href="https://www.instagram.com/p/C6IUbLlJkq0/?igsh=MWpwZmZrMWR0NHg3aA==" target="_blank">Kejadian di simpang PKM - REKTORAT.</a></h3>
+                    <p class="news-meta"><i class="far fa-calendar-alt"></i> 24 April 2024 | <i class="fas fa-user"></i> Info Unmus</p>
+                    <p class="news-excerpt">Kejadian di simpang PKM - REKTORAT. Di harapkan semua agar lebih berhati hati dalam berkendara dalam area Kampus, dan tidak berkendara dengan kecepatan tinggi.</p>
+                    <a href="https://www.instagram.com/p/C6IUbLlJkq0/?igsh=MWpwZmZrMWR0NHg3aA==" target="_blank" class="read-more">Baca selengkapnya →</a>
+                </div>
+                
+                <div class="news-item">
+                    <h3><a href="https://www.instagram.com/p/DCgm9uvJpW2/?igsh=MXkwNXFsNW9td3g0bA==" target="_blank">Menyongsong Dies Natalis Universitas Musamus ke XIV, Universitas Musamus mengadakan Jalan Santai bagi seluruh Civitas Akademika.</a></h3>
+                    <p class="news-meta"><i class="far fa-calendar-alt"></i> 18 November 2024 | <i class="fas fa-user"></i> Info Unmus</p>
+                    <p class="news-excerpt">Kegiatan Ini dibuka secara resmi, ditandai dengan pengguntingan pita Oleh Wakil Rektor 1 Universitas Musamus Dr. Daud Andang Pasalli, S.T., M.Eng.
+
+Rute jalan Santai di mulai dengan rute Kampus Unmus - Jalan Kamizaun - Jalan Garuda Spadem, putar kembali arah Kampus.
+
+Acara di lanjutkan dengan Zumba bersama serta Penarikan Kupon Doorprize dengan hadiah hadiah yang menarik.
+
+Untuk diketahui, Dies Natalis Unmus XIV tahun 2024 ini, panitia menyiapkan berbagai macam kegiatan dan Lomba-lomba yang diselenggarakan untuk memeriahkan Dies Natalis XIV ini. Selain itu, panitia juga menyelenggarakan panggung hiburan dan Stand Pameran dari berbagai Fakultas dan Jurusan di Unmus.</p>
+                    <a href="https://www.instagram.com/p/DCgm9uvJpW2/?igsh=MXkwNXFsNW9td3g0bA==" target="_blank" class="read-more">Baca selengkapnya →</a>
+                </div>
+                
+                <div class="news-item">
+                    <h3><a href="https://www.instagram.com/p/DDBzAtoJCYt/?igsh=bGw0amNlaG8wM3Bm" target="_blank">Dharma Wanita Persatuan Universitas Musamus menggelar Pelatihan Keterampilan memotong dan menghias buah meja bertempat di Gazebo Unmus</a></h3>
+                    <p class="news-meta"><i class="far fa-calendar-alt"></i> 29 November 2024 | <i class="fas fa-user"></i> Info Unmus</p>
+                    <p class="news-excerpt">Acara ini dibuka oleh Ketua DWP Unmus ibu Maria Rosiana Rustiningsih, dalam sambutannya Ketua DWP Unmus mengatakan "kegiatan ini merupakan bagian program kerja dari Dharma Wanita Persatuan Bidang Pendidikan".
+
+Dalam kegiatan ini anggota DWP yang hadir dibagi menjadi beberapa kelompok untuk mengkreasikan buah buahan yang ada.
+
+Kegiatan ini ditutup dengan menampilkan hasil karya dan dilanjutkan dengan foto bersama.
+
+Perlu diketahui DWP Unmus juga akan menggelar kegiatan dalam rangka menyongsong ulang tahun DWP Unmus yang akan dilaksanakan minggu kedua di bulan Desember ini.</p>
+                    <a href="https://www.instagram.com/p/DDBzAtoJCYt/?igsh=bGw0amNlaG8wM3Bm" target="_blank" class="read-more">Baca selengkapnya →</a>
+                </div>
+                
+                <div class="news-item">
+                    <h3><a href="https://www.instagram.com/p/DDASOt5TCU6/?img_index=2&igsh=YWhxNWR4emt2b2Nk" target="_blank">Payum Merauke - Dalam semangat melestarikan budaya Papua, @pertamina.foundation bersama dengan Dosen dan Mahasiswa Universitas Musamus serta Fasilitator Kantin Sai menyelenggarakan "Workshop Kriya Noken Modern"</a></h3>
+                    <p class="news-meta"><i class="far fa-calendar-alt"></i> 1 Desember 2024 | <i class="fas fa-user"></i> Info Unmus</p>
+                    <p class="news-excerpt">Yang melibatkan masyarakat lokal Pesisir Pantai Payum. Acara ini memberikan ruang bagi generasi muda dan dewasa untuk belajar membuat noken, tas tradisional khas Papua, sebagai bagian dari upaya pelestarian warisan budaya dan pemberdayaan ekonomi masyarakat.
+
+Peserta terlihat antusias mengikuti pelatihan, menciptakan noken dengan penuh kreativitas. Selain menjadi sarana belajar keterampilan, kegiatan ini juga mempererat kebersamaan dan membangkitkan rasa bangga terhadap budaya lokal.
+
+Melalui program ini, diharapkan noken tidak hanya tetap hidup di tengah modernisasi, tetapi juga menjadi ikon kebanggaan Papua yang mendunia.</p>
+                    <a href="https://www.instagram.com/p/DDASOt5TCU6/?img_index=2&igsh=YWhxNWR4emt2b2Nk" target="_blank" class="read-more">Baca selengkapnya →</a>
+                </div>
+                
+                <div class="news-item">
+                    <h3><a href="https://www.instagram.com/p/DDhIOHBJ6lP/?igsh=cjV2a3ljNnV1MDR0" target="_blank">From the river to the sea, Palestine will be free</a></h3>
+                    <p class="news-meta"><i class="far fa-calendar-alt"></i> 13 Desember 2024 | <i class="fas fa-user"></i> Anak Unmus</p>
+                    <p class="news-excerpt">Assalamualaikum Warahmatullahi Wabarakatuh
+
+Bismillah..
+
+Bagaimana kabarnya teman-teman? Semoga
+
+Allah selalu melindungi dan memberkahi setiap langkah kita. Alhamdulillah Kepemudaan Masjid Raya Al-Aqsha mengadakan "Program Teras Hijrah kali ini kita membahas bagaimana kondisi saudara-saudara muslim kita di Palestina. Yukk join agenda kebaikan kita, yang insyaallah akan dilaksanakan pada:
+
+Hari/tanggal: Ahad, 15 Desember 2024 M
+
+Waktu: 19:00 WIT (ba'da sholat isya) s/d Selesai
+
+Tempat: Halaman Masjid Raya Al Aqsha Merauke
+
+Yukk Gabung bareng kita,,
+
+*Benefit
+
+- Ilmu dan Wawasan Bermanfaat
+
+Coffee Break
+
+- Silaturahmi Antar Pemuda Islam
+
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.</p>
+                    <a href="https://www.instagram.com/p/DDhIOHBJ6lP/?igsh=cjV2a3ljNnV1MDR0" target="_blank" class="read-more">Baca selengkapnya →</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Halaman Kritik & Saran -->
+        <div id="feedback" class="page">
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-comments"></i> Kritik & Saran</h2>
+                <p>Kami sangat menghargai masukan dari seluruh civitas akademika mengenai kondisi lingkungan dan kebersihan kampus. Silakan sampaikan kritik, saran, atau laporan Anda melalui form berikut:</p>
+                
+                <div class="alert alert-success" id="successAlert">
+                    <i class="fas fa-check-circle"></i> Terima kasih! Kritik dan saran Anda telah berhasil dikirim.
+                </div>
+                
+                <div class="alert alert-error" id="errorAlert">
+                    <i class="fas fa-exclamation-circle"></i> Terjadi kesalahan. Silakan coba lagi.
+                </div>
+                
+                <form class="feedback-form" id="feedbackForm">
+                    <div class="form-group">
+                        <label for="name">Nama</label>
+                        <input type="text" id="name" name="name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="role">Peran</label>
+                        <select id="role" name="role" required>
+                            <option value="">Pilih peran Anda</option>
+                            <option value="mahasiswa">Mahasiswa</option>
+                            <option value="dosen">Dosen</option>
+                            <option value="staff">Staff</option>
+                            <option value="alumni">Alumni</option>
+                            <option value="masyarakat">Masyarakat Umum</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="message">Kritik & Saran</label>
+                        <textarea id="message" name="message" required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn"><i class="fas fa-paper-plane"></i> Kirim</button>
+                </form>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-list"></i> Daftar Kritik & Saran</h2>
+                <p>Berikut adalah beberapa kritik dan saran yang telah masuk:</p>
+                
+                <div class="criticism-list" id="criticismList">
+                    <!-- Kritik dan saran akan ditampilkan di sini -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 Universitas Musamus Merauke - Papua Selatan. All rights reserved.</p>
+        <p>Email: info@unmus.ac.id | Telepon: (0971) 123456</p>
+    </footer>
+
+    <script>
+        // Simulasi loading screen
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loadingScreen').classList.add('hidden');
+            }, 1500);
+        });
+
+        // Inisialisasi partikel latar belakang
+        function createParticles() {
+            const container = document.getElementById('particlesContainer');
+            const particleCount = 30;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                // Ukuran acak
+                const size = Math.random() * 20 + 5;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                // Posisi acak
+                const posX = Math.random() * 100;
+                const posY = Math.random() * 100;
+                particle.style.left = `${posX}%`;
+                particle.style.top = `${posY}%`;
+                
+                // Warna acak
+                const colors = ['#2c6e49', '#4c956c', '#3a86ff', '#ff9e00'];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.backgroundColor = color;
+                
+                // Animasi dengan delay acak
+                const duration = Math.random() * 20 + 15;
+                const delay = Math.random() * 5;
+                particle.style.animationDuration = `${duration}s`;
+                particle.style.animationDelay = `${delay}s`;
+                
+                container.appendChild(particle);
+            }
+        }
+        
+        // Fungsi untuk toggle theme
+        function setupThemeToggle() {
+            const themeToggle = document.getElementById('themeToggle');
+            const icon = themeToggle.querySelector('i');
+            
+            // Cek jika ada preferensi theme di localStorage
+            if (localStorage.getItem('theme') === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            }
+            
+            themeToggle.addEventListener('click', function() {
+                if (document.documentElement.getAttribute('data-theme') === 'dark') {
+                    document.documentElement.removeAttribute('data-theme');
+                    localStorage.setItem('theme', 'light');
+                    icon.classList.remove('fa-sun');
+                    icon.classList.add('fa-moon');
+                } else {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    localStorage.setItem('theme', 'dark');
+                    icon.classList.remove('fa-moon');
+                    icon.classList.add('fa-sun');
+                }
+            });
+        }
+        
+        // Fungsi untuk navigasi antar halaman
+        function setupNavigation() {
+            const navButtons = document.querySelectorAll('.nav-btn');
+            const pages = document.querySelectorAll('.page');
+            
+            navButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const targetPage = this.getAttribute('data-page');
+                    
+                    // Update active button
+                    navButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show target page
+                    pages.forEach(page => {
+                        if (page.id === targetPage) {
+                            page.classList.add('active');
+                        } else {
+                            page.classList.remove('active');
+                        }
+                    });
+                    
+                    // Scroll ke atas
+                    window.scrollTo({
+                        top: 0,
+                        behavior: 'smooth'
+                    });
+                });
+            });
+        }
+        
+        // Fungsi untuk scroll to top button
+        function setupScrollToTop() {
+            const scrollToTopBtn = document.getElementById('scrollToTop');
+            
+            window.addEventListener('scroll', function() {
+                if (window.pageYOffset > 300) {
+                    scrollToTopBtn.classList.add('show');
+                } else {
+                    scrollToTopBtn.classList.remove('show');
+                }
+            });
+            
+            scrollToTopBtn.addEventListener('click', function() {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+        }
+        
+        // Fungsi untuk form feedback
+        function setupFeedbackForm() {
+            const form = document.getElementById('feedbackForm');
+            const successAlert = document.getElementById('successAlert');
+            const errorAlert = document.getElementById('errorAlert');
+            const criticismList = document.getElementById('criticismList');
+            
+            // Load existing feedback from localStorage
+            loadFeedback();
+            
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const name = document.getElementById('name').value;
+                const role = document.getElementById('role').value;
+                const email = document.getElementById('email').value;
+                const message = document.getElementById('message').value;
+                
+                // Simpan feedback ke localStorage
+                const feedback = {
+                    name,
+                    role,
+                    email,
+                    message,
+                    date: new Date().toLocaleDateString('id-ID')
+                };
+                
+                // Get existing feedback or initialize empty array
+                const existingFeedback = JSON.parse(localStorage.getItem('feedback')) || [];
+                existingFeedback.push(feedback);
+                localStorage.setItem('feedback', JSON.stringify(existingFeedback));
+                
+                // Tampilkan alert sukses
+                successAlert.style.display = 'block';
+                errorAlert.style.display = 'none';
+                
+                // Reset form
+                form.reset();
+                
+                // Reload feedback list
+                loadFeedback();
+                
+                // Sembunyikan alert setelah 3 detik
+                setTimeout(() => {
+                    successAlert.style.display = 'none';
+                }, 3000);
+            });
+            
+            function loadFeedback() {
+                const existingFeedback = JSON.parse(localStorage.getItem('feedback')) || [];
+                criticismList.innerHTML = '';
+                
+                if (existingFeedback.length === 0) {
+                    criticismList.innerHTML = '<p>Belum ada kritik dan saran.</p>';
+                    return;
+                }
+                
+                // Tampilkan maksimal 5 feedback terbaru
+                const recentFeedback = existingFeedback.slice(-5).reverse();
+                
+                recentFeedback.forEach((item, index) => {
+                    const criticismItem = document.createElement('div');
+                    criticismItem.classList.add('criticism-item');
+                    
+                    criticismItem.innerHTML = `
+                        <h3>
+                            ${item.name}
+                            <button class="delete-btn" data-index="${existingFeedback.length - 1 - index}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </h3>
+                        <div class="criticism-meta">
+                            <span><i class="fas fa-user-tag"></i> ${item.role}</span> | 
+                            <span><i class="fas fa-envelope"></i> ${item.email}</span> | 
+                            <span><i class="fas fa-calendar"></i> ${item.date}</span>
+                        </div>
+                        <p>${item.message}</p>
+                    `;
+                    
+                    criticismList.appendChild(criticismItem);
+                });
+                
+                // Add event listeners to delete buttons
+                document.querySelectorAll('.delete-btn').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const index = parseInt(this.getAttribute('data-index'));
+                        deleteFeedback(index);
+                    });
+                });
+            }
+            
+            function deleteFeedback(index) {
+                const existingFeedback = JSON.parse(localStorage.getItem('feedback')) || [];
+                existingFeedback.splice(index, 1);
+                localStorage.setItem('feedback', JSON.stringify(existingFeedback));
+                loadFeedback();
+            }
+        }
+        
+        // Inisialisasi semua fungsi
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            setupThemeToggle();
+            setupNavigation();
+            setupScrollToTop();
+            setupFeedbackForm();
+        });
+    </script>
+</body>
+</html>
